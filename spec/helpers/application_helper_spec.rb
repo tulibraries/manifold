@@ -165,6 +165,11 @@ RSpec.describe ApplicationHelper, type: :helper do
         allow(category).to receive(:items).and_return([items])
         expect(helper.get_items(category)).to include(items.label)
       end
+
+      it "evaluates category.items only once" do
+        expect(category).to receive(:items).once.and_return([items])
+        helper.get_items(category)
+      end
     end
   end
 end

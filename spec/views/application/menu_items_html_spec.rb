@@ -42,4 +42,16 @@ RSpec.describe "application/_menu-items.html.erb", type: :view do
     expect(rendered).to include(%(href="#{custom_category.custom_url}"))
     expect(rendered).to include(%(href="#visit-#{tabbed_category.name.parameterize}-items"))
   end
+
+  it "calls get_items once per menu entry" do
+    calls = []
+    allow(view).to receive(:get_items) do |category|
+      calls << category
+      category == tabbed_category ? "<ul><li>Library Hours</li></ul>" : ""
+    end
+
+    render partial: "application/menu-items", locals: { menu: "visit", items: [custom_item, tabbed_item] }
+
+    expect(calls).to contain_exactly(custom_category, tabbed_category)
+  end
 end

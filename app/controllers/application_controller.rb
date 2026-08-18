@@ -23,12 +23,15 @@ class ApplicationController < ActionController::Base
   end
 
   def menu_items
-    about_menu = MenuGroup.find_by(slug: "about-page")
-    @about_menu = about_menu.menu_group_categories.sort_by { |mg| mg.weight } if about_menu.present?
-    visit_menu = MenuGroup.find_by(slug: "visit")
-    @visit_menu = visit_menu.menu_group_categories.sort_by { |mg| mg.weight } if visit_menu.present?
-    research_menu = MenuGroup.find_by(slug: "research-services")
-    @research_menu = research_menu.menu_group_categories.sort_by { |mg| mg.weight } if research_menu.present?
+    # The header menu renders every category's items, so preload the categories
+    # and their categorizations to keep Category#items from re-querying per entry.
+    menus = MenuGroup.where(slug: ["about-page", "visit", "research-services"])
+      .includes(menu_group_categories: { category: :categorizations })
+      .index_by(&:slug)
+
+    @about_menu = sorted_menu_categories(menus["about-page"])
+    @visit_menu = sorted_menu_categories(menus["visit"])
+    @research_menu = sorted_menu_categories(menus["research-services"])
     @quick_links = Category.find_by(slug: "quick-links")
   end
 
@@ -57,5 +60,9 @@ class ApplicationController < ActionController::Base
 
     def current_user
       current_account
+    end
+
+    def sorted_menu_categories(menu_group)
+      menu_group.menu_group_categories.sort_by { |mg| mg.weight } if menu_group.present?
     end
 end

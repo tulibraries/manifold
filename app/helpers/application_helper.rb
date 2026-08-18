@@ -117,13 +117,23 @@ module ApplicationHelper
     end
   end
 
+  # Builds the value objects the header menu partials render. get_items is
+  # deliberately called once per entry here; it is the expensive part of the
+  # menu render path.
+  def menu_entries(menu, items)
+    items.each_with_index.map do |item, index|
+      MenuEntry.new(menu: menu, category: item.category, content: get_items(item.category), index: index)
+    end
+  end
+
   def get_items(category)
-    if  category&.items && category.items.count > 0
+    category_items = category&.items
+    if category_items.present?
       list = "<h1 class=\"menu-category mr-4 pb-3\">#{link_to category.name, category}"
       list += "<span>#{category.description}</span>"
       list += "</h1>"
       list += '<ul class="list-unstyled menu-items">'
-      category.items.each do |page|
+      category_items.each do |page|
         list += "<li class=\"mt-0\">#{link_to page.label, url_for(page)}</li>"
       end
       list += "</ul>"

@@ -9,27 +9,27 @@ USER 0
 ARG RAILS_ENV=production
 
 RUN apk add -U --no-cache \
-      bash=5.3.9-r1 \
+      bash=5.3.9-r2 \
       imagemagick=7.1.2.36-r0\
       imagemagick-jpeg=7.1.2.36-r0\
       imagemagick-libs=7.1.2.36-r0\
       libjpeg-turbo=3.1.3-r0 \
-      musl=1.2.6-r3 \
-      libc6-compat=1.1.0-r4 \
+      musl=1.2.6-r7 \
+      libc6-compat=1.1.0-r5 \
       libxslt=1.1.43-r4 \
-      postgresql17-client=17.12-r0 \
+      postgresql17-client=17.12-r1 \
       shared-mime-info=2.4-r7 \
       tzdata=2026f-r0 && \
     apk add -U --no-cache --virtual build-dependencies \
-      git=2.54.1-r0 \
+      git=2.56.1-r0 \
       build-base=0.5-r4 \
-      yaml=0.2.5-r2 \
-      yaml-dev=0.2.5-r2 \
+      yaml=0.2.7-r0 \
+      yaml-dev=0.2.7-r0 \
       libjpeg=9f-r0 \
       jpeg-dev=9f-r0 \
       libjpeg-turbo-dev=3.1.3-r0 \
       libxslt-dev=1.1.43-r4 \
-      postgresql17-dev=17.12-r0 && \
+      postgresql17-dev=17.12-r1 && \
     if [ "${RAILS_ENV}" = "production" ]; then bundle config set --local without "development test"; fi && \
     bundle install --jobs=8 && \
     find "$GEM_HOME" -name Gemfile.lock -exec rm "{}" \; && \

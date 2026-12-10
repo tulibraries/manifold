@@ -20,10 +20,24 @@ require "base64"
 Capybara.server_host = "127.0.0.1"
 
 require "capybara/cuprite"
-Capybara.register_driver(:cuprite) do |app|
-  Capybara::Cuprite::Driver.new(app, window_size: [1200, 800], headless: true)
+
+Capybara.javascript_driver = :cuprite_chrome
+Capybara.default_max_wait_time = 5
+# Rails writes failure screenshots here (default is tmp/screenshots); CI uploads this folder.
+Capybara.save_path = Rails.root.join("tmp/capybara")
+
+# Not named :cuprite, because Rails' driven_by replaces a driver with that name with its own defaults.
+# Set HEADLESS=false to watch the browser locally; SLOWMO (seconds) slows each step.
+Capybara.register_driver :cuprite_chrome do |app|
+  Capybara::Cuprite::Driver.new(
+    app,
+    process_timeout: 20,
+    timeout: 10,
+    window_size: [1200, 800],
+    headless: ENV["HEADLESS"] != "false",
+    slowmo: ENV["SLOWMO"]&.to_f
+  )
 end
-Capybara.javascript_driver = :cuprite
 
 Dir[Rails.root.join("spec/support/**/*.rb")].each { |f| require f }
 
@@ -67,7 +81,7 @@ RSpec.configure do |config|
   end
 
   config.before(:each, type: :system, js: true) do
-    driven_by :cuprite
+    driven_by :cuprite_chrome
   end
 
   # Remove this line if you're not using ActiveRecord or ActiveRecord fixtures
@@ -211,11 +225,8 @@ RSpec.configure do |config|
       VcrSanitizer.call(interaction)
     end
 
-    # Ignore Selenium WebDriver and Capybara server requests
-    c.ignore_request do |request|
-      # Ignore requests to localhost (Capybara server)
-      URI(request.uri).host == "127.0.0.1" || URI(request.uri).host == "localhost"
-    end
+    # Let Capybara's server boot check through; other localhost calls still go through VCR.
+    c.ignore_request { |request| URI(request.uri).path == "/__identify__" }
   end
 
   config.include ActionText::SystemTestHelper, type: :system

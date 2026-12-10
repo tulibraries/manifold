@@ -98,7 +98,7 @@ group :development do
   gem "brakeman"
   gem "bullet"
   gem "faker"
-  gem "memory_profiler" 
+  gem "memory_profiler"
   gem "populate"
   gem "rails-erd"
   gem "spring"

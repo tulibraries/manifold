@@ -153,6 +153,9 @@ GEM
       racc
     browser (6.2.0)
     builder (3.3.0)
+    bullet (8.3.1)
+      activesupport (>= 3.0.0)
+      uniform_notifier (~> 1.11)
     byebug (13.0.0)
       reline (>= 0.6.0)
     cancancan (3.7.1)
@@ -401,6 +404,7 @@ GEM
       activemodel (>= 7.0)
     marcel (1.2.1)
     matrix (0.4.3)
+    memory_profiler (1.1.0)
     meta-tags (2.25.0)
       actionpack (>= 6.1.0)
     method_source (1.1.0)
@@ -783,6 +787,7 @@ GEM
     unicode-display_width (3.3.0)
       unicode-emoji (~> 4.3)
     unicode-emoji (4.3.0)
+    uniform_notifier (1.18.1)
     unparser (0.9.0)
       diff-lcs (>= 1.6, < 3)
       parser (>= 3.3.0)
@@ -849,6 +854,7 @@ DEPENDENCIES
   bootstrap
   brakeman
   browser
+  bullet
   byebug
   cancancan (~> 3.7)
   capybara (>= 2.15)
@@ -883,6 +889,7 @@ DEPENDENCIES
   listen (>= 3.0.5, < 3.11)
   lockbox
   mail_form
+  memory_profiler
   meta-tags
   microsoft_graph
   microsoft_graph_mailer

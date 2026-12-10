@@ -184,13 +184,37 @@ sudo su postgres -c "pg_restore -c --dbname=manifold_development /path/to/postgr
 
 ```
 
-## Test the code
+## Running the tests
 
-To test the code, run the RSpec tests.
+Specs need compiled CSS. Build it once before running them (CI runs `rails assets:precompile`):
+
+```
+bin/rails dartsass:build
+```
+
+Then run the RSpec tests:
 
 ```
 bundle exec rspec spec
 ```
+
+System specs tagged `js: true` run in headless Chrome through [Cuprite](https://github.com/rubycdp/cuprite),
+configured in `spec/rails_helper.rb`. Other system specs use the faster `rack_test` driver. You don't need
+ChromeDriver, just a local Chrome or Chromium. If Chrome is installed somewhere nonstandard, point
+Cuprite at it with `BROWSER_PATH`:
+
+```
+BROWSER_PATH=/path/to/chrome bundle exec rspec spec
+```
+
+To watch a JS spec run in a visible browser, slowed down between steps:
+
+```
+HEADLESS=false SLOWMO=0.5 bundle exec rspec spec/system/homepage_carousel_spec.rb
+```
+
+When a system spec fails, a screenshot is saved to `tmp/capybara/`. In CI, these screenshots are
+uploaded as the `capybara-screenshots` artifact on the failed run.
 
 To run continuous testing which will run the appropirate specs as you save
 source code, execute Guard

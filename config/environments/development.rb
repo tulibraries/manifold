@@ -87,6 +87,13 @@ Rails.application.configure do
 
   config.action_mailer.delivery_method = :test
 
+  config.after_initialize do
+    Bullet.enable = true
+    Bullet.bullet_logger = true
+    Bullet.rails_logger = true
+  end
+
+
 end
 
 Rails.application.routes.default_url_options[:host] = "localhost:3000"

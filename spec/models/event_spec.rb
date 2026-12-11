@@ -38,6 +38,67 @@ RSpec.describe Event, type: :model do
     end
   end
 
+  describe "#card_date" do
+    it "drops the year for a current-year event" do
+      event = FactoryBot.build(:event, start_time: Time.zone.local(2026, 8, 31, 12))
+
+      travel_to(Date.new(2026, 9, 8)) do
+        expect(event.card_date).to eq("MON - AUG 31")
+      end
+    end
+
+    it "keeps the year, and the caps, for an event in another year" do
+      event = FactoryBot.build(:event, start_time: Time.zone.local(2027, 8, 31, 12))
+
+      travel_to(Date.new(2026, 9, 8)) do
+        expect(event.card_date).to eq("TUE - AUG 31, 2027")
+      end
+    end
+
+    it "falls back to the end time when there is no start time" do
+      event = FactoryBot.build(:event, start_time: nil, end_time: Time.zone.local(2026, 8, 31, 14))
+
+      travel_to(Date.new(2026, 9, 8)) do
+        expect(event.card_date).to eq("MON - AUG 31")
+      end
+    end
+
+    it "is nil when the event has no dates at all" do
+      event = FactoryBot.build(:event, start_time: nil, end_time: nil)
+
+      expect(event.card_date).to be_nil
+    end
+  end
+
+  describe "#card_location" do
+    it "combines the location and room" do
+      event = FactoryBot.build(:event, location_name: "Charles Library", location_space: "Atrium")
+
+      expect(event.card_location).to eq("Charles Library, Atrium")
+    end
+
+    it "uses Online when a located-nowhere event has a join URL" do
+      event = FactoryBot.build(:event, location_name: nil, location_space: nil,
+                                       event_url: "https://example.com/join")
+
+      expect(event.card_location).to eq("Online")
+    end
+
+    it "uses Online when the synced event_type carries other categories too" do
+      event = FactoryBot.build(:event, location_name: nil, location_space: nil,
+                                       event_type: "Workshop, Online",
+                                       event_url: "https://example.com/join")
+
+      expect(event.card_location).to eq("Online")
+    end
+
+    it "is nil when there is neither a location nor a join URL" do
+      event = FactoryBot.build(:event, location_name: nil, location_space: nil, event_url: nil)
+
+      expect(event.card_location).to be_nil
+    end
+  end
+
   describe "set times" do
     let(:start_time) { Time.zone.parse "7/4/18 10:00 am" }
     let(:start_date) { Time.zone.parse "7/4/18" }
@@ -188,6 +249,25 @@ RSpec.describe Event, type: :model do
     end
   end
 
+  describe "current / past scopes" do
+    # 9:35pm Eastern is after midnight UTC, so a UTC day boundary would misclassify these.
+    around { |example| travel_to(Time.zone.local(2026, 10, 11, 21, 35)) { example.run } }
+
+    it "treats an event that ended yesterday evening as past" do
+      event = FactoryBot.create(:event, start_time: Time.zone.local(2026, 10, 10, 20, 0), end_time: Time.zone.local(2026, 10, 10, 21, 0))
+
+      expect(Event.is_current).not_to include(event)
+      expect(Event.is_past).to include(event)
+    end
+
+    it "treats an event that ended earlier today as current" do
+      event = FactoryBot.create(:event, start_time: Time.zone.local(2026, 10, 11, 9, 0), end_time: Time.zone.local(2026, 10, 11, 10, 0))
+
+      expect(Event.is_current).to include(event)
+      expect(Event.is_past).not_to include(event)
+    end
+  end
+
   describe "workshop / event filters" do
     it "treats a LibCal 'Workshop' category as a workshop (additive)" do
       event = FactoryBot.create(:event, event_type: "", tags: "", libcal_categories: "Workshop")
@@ -223,7 +303,31 @@ RSpec.describe Event, type: :model do
     end
   end
 
+  describe "#rendered_image" do
+    it "is nil when no image is attached" do
+      event = FactoryBot.create(:event)
+
+      expect(event.rendered_image { event.show_image }).to be_nil
+    end
+
+    it "is nil when the derivative has not been generated yet" do
+      event = FactoryBot.create(:event, :with_image)
+
+      expect(event.rendered_image { event.show_image }).to be_nil
+    end
+
+    it "is the derivative's blob once the variant has been processed" do
+      event = FactoryBot.create(:event, :with_processed_image)
+
+      rendered = event.rendered_image { event.show_image }
+
+      expect(rendered).to be_an(ActiveStorage::Blob)
+      expect(rendered.key).to eq event.show_image.key
+    end
+  end
+
   it_behaves_like "categorizable"
   it_behaves_like "imageable"
+  it_behaves_like "event imageable"
   it_behaves_like "SchemaDotOrgable"
 end

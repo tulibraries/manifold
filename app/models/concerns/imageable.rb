@@ -7,7 +7,7 @@ module Imageable
   FEATURED_IMAGE_HEIGHT = 270
 
   included do
-    has_one_attached :image, dependent: :destroy
+    has_one_attached :image, dependent: :purge_later
     validates :image, content_type: { in: ["image/png", "image/jpeg", "image/gif"],
                                       message: I18n.t("manifold.error.content_type_invalid_image") },
                       size: { less_than: I18n.t("manifold.default.image_file_size_limit").kilobyte ,
@@ -44,6 +44,15 @@ module Imageable
     padded_image(FEATURED_IMAGE_WIDTH, FEATURED_IMAGE_HEIGHT)
   end
 
+  def rendered_image
+    return unless image.attached?
+
+    variant = yield
+    return variant unless variant.is_a?(ActiveStorage::VariantWithRecord)
+
+    variant.image&.blob
+  end
+
   def custom_image(width, height)
     ensure_image_analyzed
 
@@ -57,13 +66,13 @@ module Imageable
 
   private
 
-    def padded_image(width, height)
+    def padded_image(width, height, background: "#F7F7F7")
       ensure_image_analyzed
 
       return image if image_matches_dimensions?(width, height)
 
       image.variant(format: :png,
-                    background: "#F7F7F7",
+                    background:,
                     gravity: "Center",
                     resize_to_fit: [width, height],
                     extent: "#{width}x#{height}")

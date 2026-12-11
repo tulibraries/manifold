@@ -2,7 +2,7 @@
 
 class Event < ApplicationRecord
   include Categorizable
-  include Imageable
+  include EventImageable
   include InputCleaner
   include SchemaDotOrgable
   extend FriendlyId
@@ -17,8 +17,8 @@ class Event < ApplicationRecord
   has_rich_text :description
   serialize :tags, coder: YAML
 
-  scope :is_past, -> { where("end_time < ?", Date.current).order(start_time: :desc) }
-  scope :is_current, -> { where("end_time >= ?", Date.current).order(:start_time) }
+  scope :is_past, -> { where(end_time: ...Time.current.beginning_of_day).order(start_time: :desc) }
+  scope :is_current, -> { where(end_time: Time.current.beginning_of_day..).order(:start_time) }
   scope :is_workshop, -> { where("lower(event_type) LIKE :w OR lower(tags) LIKE :w OR lower(libcal_categories) LIKE :w", w: "%workshop%") }
   scope :is_not_workshop, -> { where.not(id: is_workshop) }
   scope :is_dss_event, -> { where("lower(tags) LIKE ? OR lower(libcal_categories) LIKE ?", "%digital scholarship%", "%digital scholarship%") }
@@ -26,7 +26,7 @@ class Event < ApplicationRecord
   scope :is_displayable, -> { where("suppress = ?", false) }
 
   def to_param  # overridden for tests
-    id
+    id.to_s
   end
 
   def slug_candidates
@@ -84,7 +84,7 @@ class Event < ApplicationRecord
   end
 
   def contact_phone
-    person ? person.phone_number : self[:contact_phone]
+    person&.phone_number
   end
 
   def has_internal_building?
@@ -97,6 +97,20 @@ class Event < ApplicationRecord
   def get_date
     display_time = start_time || end_time
     display_time&.strftime("%^a, %^b %d, %Y ")&.titleize
+  end
+
+  def card_date
+    display_time = start_time || end_time
+    return if display_time.nil?
+
+    return display_time.strftime("%^a - %^b %-d") if display_time.year == Date.current.year
+
+    display_time.strftime("%^a - %^b %-d, %Y")
+  end
+
+  def card_location
+    [location_name, location_space].filter_map(&:presence).join(", ").presence ||
+      ("Online" if event_url.present?)
   end
 
   def set_start_time
@@ -130,7 +144,6 @@ class Event < ApplicationRecord
 
   def additional_schema_dot_org_attributes
     {
-      eventStatus: ("http://schema.org/EventCancelled" if cancelled),
       startDate: start_time,
       endDate: end_time,
       location: {

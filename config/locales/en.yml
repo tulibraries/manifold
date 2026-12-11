@@ -192,7 +192,7 @@ en:
           duration_of_filming: "Duration of Filming"
           description: "Description of Project"
           temple_course_project: "Temple Course Project"
-          additional_crew_name: "Addtional Crew Member"
+          additional_crew_name: "Additional Crew Member"
           mobile_number: "Your Mobile Number"
           additional_email: "Crew member's email"
           bachelor_degree: "Bachelors degree earned?"
@@ -271,6 +271,12 @@ en:
           asrs_only: ASRS only?
           copyright_acknowledgment: "Copyright Acknowledgement"
           id_acknowledgment: Valid ID Acknowledgement
+          street_address: Street Address
+          apartment_unit: Apartment / Unit
+          city_state_zip: City, State, Zip Code
+          library_search_link: Link to Library Search
+          return_agreement: Agrees to Return Terms
+          damage_responsibility: Accepts Responsibility for Lost or Damaged Items
           duplication_limits: "Duplication Limits"
           outside_vendor_fees: "Outside Vendor Fees"
           # AV Copy request form
@@ -359,8 +365,6 @@ en:
         external_zip: "19122"
         contact_name: "No Contact Given"
         contact_email: "No Contact Email Given"
-        contact_phone: "No Contact Phone Number"
-        registration_status: "No Registration Required"
         space: "No Space Given"
         building: "Charles Library"
     error:
@@ -612,7 +616,7 @@ en:
         view_all_past_workshops_link: View All Past Workshops
         filters:
           none: "- none -"
-        featured_events: Featured Events
+        featured_events: Featured Events, Exhibits & Workshops
         event_types: Event Types
         no_event_types: No events found.
         calendar: Calendar
@@ -622,7 +626,7 @@ en:
         workshops: Workshops
         not_workshops: Events
       headings:
-        upcoming_events_workshops: Upcoming Events & Workshops
+        upcoming_events_workshops: Upcoming Events, Exhibits & Workshops
         upcoming_events: Upcoming Event
         upcoming_workshops: Upcoming Workshops
         past_workshops: Past Workshops
@@ -674,6 +678,28 @@ en:
         request_info: Request Information -- Please do not abbreviate
         acknowledgements: Acknowledgements
         submit: Send Request
+      request_definitions:
+        av_requests:
+          display_name: AV Request
+          collection_title: AV Request Submissions
+          detail_title: AV Request Details
+          fields:
+            collection_title: Collection Title
+            identifier: Identifier/File Name/Description
+            notes: Notes
+            format: Format
+        copy_requests:
+          display_name: Copy Request
+          collection_title: Copy Request Submissions
+          detail_title: Copy Request Details
+          fields:
+            collection_title: Collection Title
+            box: Box
+            folder: Folder
+            identifier: Title/Identifier/File Name/Description
+            estimated_pages: Estimated Number of Pages
+            estimated_pages_admin: Estimated Pages
+            format: Format
       index: 
         title: Request Forms
         intro: Use of these forms is intended for and restricted to members of the Temple University Community
@@ -724,6 +750,10 @@ en:
         department: Department
         phone_number: Phone Number
         tu_id: Temple ID Number
+        mailing_address: Mailing Address
+        street_address: Street Address
+        apartment_unit: Apartment / Unit
+        city_state_zip: City, State, Zip Code
         location:
           one: Charles Library
           two: Health Sciences Libraries
@@ -795,7 +825,7 @@ en:
           one: Faculty
           two: Staff
         request_disclaimer_html: >-
-                                <div style="font-style:italic;margin-bottom: 2rem;">Recalled books are given a two week 
+                                <div style="font-style:italic;margin-bottom: 2rem;">Recalled books are given a one week 
                                 window to be returned after being recalled.</div>
         subsitute_edition: Subsititute another edition of same book if necessary?
         cancellation_date: Cancellation Date
@@ -1034,6 +1064,16 @@ en:
         partner_name: Name of Spouse/Partner
         partner_email: Email of Spouse/Partner
 
+      home_delivery:
+        title: "Library Book Home Delivery Request Form"
+        your_info: Patron Information
+        request_info: Book Request Details
+        distance_note: "Note: your residence must be at least 40 miles from Main Campus"
+        library_search_link: Link to Library Search
+        terms_and_policies: Terms and Policies
+        return_agreement: I agree to return the books by the specified due date using an insured carrier or by dropping them off at the library.
+        damage_responsibility: I understand that I am responsible for any lost or damaged items while checked out to my account.
+
       storage_request:
         title: "Recall item from Charles Library temporary storage"
         call_number_hint: Please copy and paste from Library Search record if possible
@@ -1056,7 +1096,7 @@ en:
           five: Professional Development Visit
           six: General Interest
         asrs_only: Is this request for the ASRS (Automated Storage and Retrieval System) only?
-        id_acknowledgment: I acknowledge that all members of my group will need to present a valid Temple ID or government-issued photo ID to access the ASRS.
+        id_acknowledgment: I acknowledge that all members of my group will need to present a valid Temple ID or government-issued photo ID to access the library.
 
       hidden_title_text: To change the title of this resource, please <a href=mailto:"tul-web-support@temple.edu">contact an administrator</a>.
 
@@ -1214,6 +1254,8 @@ en:
           study_room: Reserve a Study Room
           not_study_room: Not a Study Room
         links:
+          slab_label: Health Sciences Student Library Advisory Committee
+          slab_link: /webpages/Health-Sciences-Student-Library-Advisory-Committee
           journal_finder_label: Journal Finder
           journal_finder_link: /journal-finder
           support_label: Support the Health Sciences Libraries
@@ -1306,6 +1348,10 @@ en:
       videos:
         page_title: Past Program and Event Videos
         breadcrumb: < Watch Past Programs & Events
+        collection:
+          retrieval_failed: We couldn’t load this collection. Please try again.
+        search:
+          retrieval_failed: We couldn’t complete your video search. Please try again.
         categories:
           recent: Recent Videos
           beyond-the-page: Beyond the Page
@@ -1364,8 +1410,6 @@ en:
         external_zip: "19122"
         contact_name: "No Contact Given"
         contact_email: "No Contact Email Given"
-        contact_phone: "No Contact Phone Number"
-        registration_status: "No Registration Required"
         space: "No Space Given"
         building: "Charles Library"
       

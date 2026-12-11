@@ -18,9 +18,6 @@ FactoryBot.define do
     person { nil }
     contact_name { "Dirk Gently" }
     contact_email { "dirk@example.com" }
-    contact_phone { "2155551212" }
-    cancelled { false }
-    registration_status { false }
     registration_link { "MyString" }
     content_hash { "MyString" }
     ensemble_identifier { "MyString" }
@@ -35,6 +32,14 @@ FactoryBot.define do
           File.open(Rails.root.join("spec/fixtures/charles.jpg")),
           filename: "charles.jpg",
           content_type: "image/jpeg")
+      end
+    end
+
+    trait :with_processed_image do
+      with_image
+
+      after :create do |event|
+        PreprocessEventImageVariantsJob.perform_now(event)
       end
     end
   end

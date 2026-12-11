@@ -1,42 +1,42 @@
-FROM harbor.k8s.temple.edu/library/ruby:3.4-alpine
+FROM harbor.k8s.temple.edu/library/ruby:4.0-alpine
 
 WORKDIR /app
 
 COPY . .
 
-USER root
+USER 0
 
-ARG RAILS_MASTER_KEY=$MANIFOLD_MASTER_KEY \
-  RAILS_ENV=production
+ARG RAILS_ENV=production
 
 RUN apk add -U --no-cache \
-      bash=5.3.9-r1 \
-      imagemagick=7.1.2.27-r0\
-      imagemagick-jpeg=7.1.2.27-r0\
-      imagemagick-libs=7.1.2.27-r0\
+      bash=5.3.9-r2 \
+      imagemagick=7.1.2.36-r0\
+      imagemagick-jpeg=7.1.2.36-r0\
+      imagemagick-libs=7.1.2.36-r0\
       libjpeg-turbo=3.1.3-r0 \
-      musl=1.2.6-r2 \
-      libc6-compat=1.1.0-r4 \
-      libxslt=1.1.43-r3 \
-      postgresql17-client=17.10-r0 \
+      musl=1.2.6-r7 \
+      libc6-compat=1.1.0-r5 \
+      libxslt=1.1.43-r4 \
+      postgresql17-client=17.12-r1 \
       shared-mime-info=2.4-r7 \
-      tzdata=2026c-r0 && \
+      tzdata=2026f-r0 && \
     apk add -U --no-cache --virtual build-dependencies \
-      git=2.54.0-r0 \
+      git=2.56.1-r0 \
       build-base=0.5-r4 \
-      yaml=0.2.5-r2 \
-      yaml-dev=0.2.5-r2 \
+      yaml=0.2.7-r0 \
+      yaml-dev=0.2.7-r0 \
       libjpeg=9f-r0 \
       jpeg-dev=9f-r0 \
       libjpeg-turbo-dev=3.1.3-r0 \
-      libxslt-dev=1.1.43-r3 \
-      postgresql17-dev=17.10-r0 && \
+      libxslt-dev=1.1.43-r4 \
+      postgresql17-dev=17.12-r1 && \
     if [ "${RAILS_ENV}" = "production" ]; then bundle config set --local without "development test"; fi && \
     bundle install --jobs=8 && \
     find "$GEM_HOME" -name Gemfile.lock -exec rm "{}" \; && \
-    SECRET_KEY_BASE=dummy bundle exec rails assets:precompile && \
+    SECRET_KEY_BASE_DUMMY=1 bundle exec rails assets:precompile && \
     if [ "${RAILS_ENV}" = "production" ]; then rm -rf tmp/*; fi && \
     if [ "${RAILS_ENV}" = "production" ]; then apk del build-dependencies; fi && \
+    apk del --no-network ssl_client && \
     rm -rf /var/cache/apk/ && \
     mkdir -p /secure-tmp && chmod 700 /secure-tmp && \
     mkdir -p /secure-tmp/log && chmod 700 /secure-tmp/log

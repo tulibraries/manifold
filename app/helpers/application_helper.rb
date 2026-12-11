@@ -73,7 +73,12 @@ module ApplicationHelper
   end
 
   def json_ld(entity)
-    raw(entity.map_to_schema_dot_org.to_json)
+    json = ERB::Util.json_escape(entity.map_to_schema_dot_org.to_json)
+
+    # JSON-LD must remain valid JSON inside a script element.
+    # rubocop:disable Rails/OutputSafety
+    json.html_safe
+    # rubocop:enable Rails/OutputSafety
   end
 
   def render_weekly_hours(model)
@@ -90,6 +95,9 @@ module ApplicationHelper
     exemptions = [nil, "library_hours", "webpages"]
 
     controller == "libraries" ? controller = "buildings" : controller = controller_name
+
+    # No admin interface for this page (e.g. error pages), so link to the admin root.
+    return admin_root_path if "Admin::#{controller.camelize}Controller".safe_constantize.nil?
 
     unless exemptions.include?(controller)
       "/admin/#{controller}/#{id}?admin=show"

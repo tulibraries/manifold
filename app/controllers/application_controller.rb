@@ -30,10 +30,10 @@ class ApplicationController < ActionController::Base
       .includes(menu_group_categories: { category: :categorizations })
       .index_by(&:slug)
     Category.preload_items(menus.values.flat_map { |menu| menu.menu_group_categories.map(&:category) })
-
     @about_menu = sorted_menu_categories(menus["about-page"])
     @visit_menu = sorted_menu_categories(menus["visit"])
     @research_menu = sorted_menu_categories(menus["research-services"])
+
     @quick_links = Category.find_by(slug: "quick-links")
   end
 

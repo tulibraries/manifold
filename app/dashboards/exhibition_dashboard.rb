@@ -13,6 +13,8 @@ class ExhibitionDashboard < Administrate::BaseDashboard
     slug: Field::String,
     space: Field::BelongsTo.with_options(required: true),
     collection: Field::BelongsTo,
+    image: PhotoField,
+    alt_text: Field::String,
     images: Field::ActiveStorage,
     id: Field::Number,
     title: Field::String,
@@ -21,6 +23,7 @@ class ExhibitionDashboard < Administrate::BaseDashboard
     start_date: Field::DateTime,
     end_date: Field::DateTime,
     promoted_to_events: Field::Boolean,
+    highlighted: Field::Boolean,
     categories: Field::HasMany,
     covid_alert: DescriptionField.with_options(admin_only: true),
     online_url: Field::String,
@@ -39,6 +42,7 @@ class ExhibitionDashboard < Administrate::BaseDashboard
     :space,
     :start_date,
     :end_date,
+    :highlighted,
     :promoted_to_events,
   ].freeze
 
@@ -47,6 +51,7 @@ class ExhibitionDashboard < Administrate::BaseDashboard
   SHOW_PAGE_ATTRIBUTES = [
     :covid_alert,
     :title,
+    :image,
     :description,
     :start_date,
     :end_date,
@@ -63,11 +68,14 @@ class ExhibitionDashboard < Administrate::BaseDashboard
   FORM_ATTRIBUTES = [
     :title,
     :slug,
-    :images,
+    :image,
+    :alt_text,
     :description,
     :draft_description,
+    :images,
     :start_date,
     :end_date,
+    :highlighted,
     :promoted_to_events,
     :online_url,
     :space,

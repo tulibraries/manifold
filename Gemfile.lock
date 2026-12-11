@@ -323,7 +323,7 @@ GEM
     hashdiff (1.3.0)
     hashie (5.2.0)
       logger
-    honeybadger (6.10.2)
+    honeybadger (6.10.3)
       logger
       ostruct
     htmlentities (4.4.2)

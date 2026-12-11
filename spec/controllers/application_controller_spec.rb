@@ -19,6 +19,32 @@ RSpec.describe ApplicationController, type: :controller do
     end
   end
 
+  describe "#menu_items" do
+    it "preserves menu order and preloads categories and categorizations without per-entry queries" do
+      menu = FactoryBot.create(:menu_group, title: "Visit", slug: "visit")
+      category = FactoryBot.create(:category)
+      first = FactoryBot.create(:menu_group_category, menu_group: menu, category: category, weight: 1)
+      last = FactoryBot.create(:menu_group_category, menu_group: menu, category: FactoryBot.create(:category), weight: 2)
+
+      controller.menu_items
+      expect(assigns(:visit_menu)).to eq([first, last])
+      queries = []
+      subscriber = ->(*args) { queries << args.last[:sql] unless args.last[:name] == "SCHEMA" }
+      ActiveSupport::Notifications.subscribed(subscriber, "sql.active_record") do
+        assigns(:visit_menu).each { |entry| entry.category.categorizations.to_a }
+      end
+      expect(queries).to be_empty
+    end
+
+    it "allows missing menu groups" do
+      controller.menu_items
+
+      expect(assigns(:about_menu)).to be_nil
+      expect(assigns(:visit_menu)).to be_nil
+      expect(assigns(:research_menu)).to be_nil
+    end
+  end
+
   it "handles db connection errors" do
     # [TBD] these two lines suddenly cause error on all branches and may no longer be needed
 

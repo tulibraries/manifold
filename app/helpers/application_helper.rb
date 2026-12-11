@@ -121,8 +121,12 @@ module ApplicationHelper
   # deliberately called once per entry here; it is the expensive part of the
   # menu render path.
   def menu_entries(menu, items)
-    items.each_with_index.map do |item, index|
-      MenuEntry.new(menu: menu, category: item.category, content: get_items(item.category), index: index)
+    active_assigned = false
+    items.map do |item|
+      content = get_items(item.category)
+      active = content.present? && !active_assigned
+      active_assigned ||= active
+      MenuEntry.new(menu: menu, category: item.category, content: content, active: active)
     end
   end
 

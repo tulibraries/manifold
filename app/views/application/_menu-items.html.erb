@@ -1,6 +1,6 @@
 <% entries = menu_entries(menu, items) %>
 <div class="col-4">
-  <div class="list-group h-100" id="list-tab" role="tablist">
+  <div class="list-group h-100 menu-tab-list" id="<%= menu %>-list-tab" role="tablist">
     <% entries.each do |entry| %>
       <%= render entry.link_partial, entry: entry %>
     <% end %>
@@ -8,7 +8,7 @@
 </div>
 
 <div class="col-8">
-  <div class="tab-content mb-4" id="nav-tabContent">
-    <%= render partial: "application/menu_tab_pane", collection: entries, as: :entry %>
+  <div class="tab-content mb-4" id="<%= menu %>-tab-content">
+    <%= render partial: "application/menu_tab_pane", collection: entries.select(&:tabbed?), as: :entry %>
   </div>
 </div>

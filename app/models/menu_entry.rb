@@ -8,15 +8,15 @@
 # keeps the partials to plain interpolation and guarantees the two halves
 # agree on their anchors.
 class MenuEntry
-  attr_reader :category, :content, :index
+  attr_reader :category, :content
 
   delegate :name, :link, to: :category
 
-  def initialize(menu:, category:, content:, index:)
+  def initialize(menu:, category:, content:, active: false)
     @menu = menu
     @category = category
     @content = content
-    @index = index
+    @active = active
   end
 
   # A category with no items of its own links straight out instead of
@@ -42,7 +42,7 @@ class MenuEntry
   end
 
   def active?
-    index.zero?
+    tabbed? && @active
   end
 
   def link_class

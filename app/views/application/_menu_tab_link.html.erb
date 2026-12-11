@@ -1,3 +1,3 @@
 <%= link_to entry.name, entry.pane_href, class: entry.link_class, id: entry.list_id,
                                         "data-bs-toggle": "list", role: "tab",
-                                        "aria-controls": "home" %>
+                                        "aria-controls": entry.pane_id, "aria-selected": entry.active? %>

@@ -5,8 +5,8 @@ require "rails_helper"
 RSpec.describe MenuEntry do
   let(:category) { FactoryBot.create(:category, name: "Library Services") }
 
-  def entry(content: "<ul><li>an item</li></ul>", index: 0)
-    described_class.new(menu: "visit", category: category, content: content, index: index)
+  def entry(content: "<ul><li>an item</li></ul>", active: true)
+    described_class.new(menu: "visit", category: category, content: content, active: active)
   end
 
   describe "ids and anchors" do
@@ -38,11 +38,15 @@ RSpec.describe MenuEntry do
   end
 
   describe "active state" do
-    it "marks only the first entry active" do
-      expect(entry(index: 0).link_class).to include " active"
-      expect(entry(index: 0).pane_class).to eql "tab-pane fade active show"
-      expect(entry(index: 1).link_class).not_to include " active"
-      expect(entry(index: 1).pane_class).to eql "tab-pane fade"
+    it "marks the selected tab active" do
+      expect(entry(active: true).link_class).to include " active"
+      expect(entry(active: true).pane_class).to eql "tab-pane fade active show"
+      expect(entry(active: false).link_class).not_to include " active"
+      expect(entry(active: false).pane_class).to eql "tab-pane fade"
+    end
+
+    it "never marks a plain link active" do
+      expect(entry(content: "", active: true)).not_to be_active
     end
   end
 

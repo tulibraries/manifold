@@ -20,20 +20,24 @@ RSpec.describe ApplicationController, type: :controller do
   end
 
   describe "#menu_items" do
-    it "preserves menu order and preloads categories and categorizations without per-entry queries" do
+    it "preserves menu order and preloads categories, categorizations, and items without per-entry queries" do
       menu = FactoryBot.create(:menu_group, title: "Visit", slug: "visit")
       category = FactoryBot.create(:category)
+      building = FactoryBot.create(:building)
+      Categorization.create!(category: category, categorizable: building, weight: 1)
       first = FactoryBot.create(:menu_group_category, menu_group: menu, category: category, weight: 1)
       last = FactoryBot.create(:menu_group_category, menu_group: menu, category: FactoryBot.create(:category), weight: 2)
 
       controller.menu_items
       expect(assigns(:visit_menu)).to eq([first, last])
       queries = []
+      items = nil
       subscriber = ->(*args) { queries << args.last[:sql] unless args.last[:name] == "SCHEMA" }
       ActiveSupport::Notifications.subscribed(subscriber, "sql.active_record") do
-        assigns(:visit_menu).each { |entry| entry.category.categorizations.to_a }
+        items = assigns(:visit_menu).map { |entry| entry.category.items }
       end
       expect(queries).to be_empty
+      expect(items).to eq([[building], []])
     end
 
     it "allows missing menu groups" do

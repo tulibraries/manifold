@@ -23,12 +23,13 @@ class ApplicationController < ActionController::Base
   end
 
   def menu_items
-    # The header menu renders every category's items, so preload the categories
-    # and their categorizations. Category#items still fetches the linked records
-    # by type, but does not need to query the categorizations for each entry.
+    # The header menu renders every category's items, so preload the categories,
+    # their categorizations, and the categorized records. The records load with
+    # one query per type across all three menus, not one per type per category.
     menus = MenuGroup.where(slug: ["about-page", "visit", "research-services"])
       .includes(menu_group_categories: { category: :categorizations })
       .index_by(&:slug)
+    Category.preload_items(menus.values.flat_map { |menu| menu.menu_group_categories.map(&:category) })
 
     @about_menu = sorted_menu_categories(menus["about-page"])
     @visit_menu = sorted_menu_categories(menus["visit"])

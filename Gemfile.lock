@@ -182,7 +182,7 @@ GEM
     cuprite (1.0)
       capybara (~> 3.0)
       ferrum (~> 1.0)
-    dalli (5.4.0)
+    dalli (5.5.0)
       logger
     dartsass-rails (0.5.1)
       railties (>= 6.0.0)

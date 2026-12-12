@@ -39,30 +39,53 @@ class Category < ApplicationRecord
   # If the limit_to parameter is provided, it limits the response
   # to items of that Class
   # eg @category.items(limit_to: [:events]) would
+  #
+  # When the category was passed to Category.preload_items, the records come
+  # from that preload and no query runs.
   def items(limit_to: [], exclude: [])
-    grouped = categorizations.group_by(&:categorizable_type)
-
-    if limit_to.present?
-      grouped.select! { |ct, _ | limit_to.include?(ct.underscore.to_sym)  }
+    selected = categorizations.select do |categorization|
+      type = categorization.categorizable_type.underscore.to_sym
+      (limit_to.blank? || limit_to.include?(type)) && exclude.exclude?(type)
     end
+    records = preloaded_categorizables || self.class.load_categorizables(selected)
 
-    if exclude.present?
-      grouped.reject! { |ct, _ | exclude.include?(ct.underscore.to_sym) }
-    end
+    selected.filter_map { |categorization|
+      record = records[[categorization.categorizable_type, categorization.categorizable_id]]
+      next unless record
 
-    grouped.map do |type, objs|
-      begin
-        ids = objs.map(&:categorizable_id)
-        weights = objs.map(&:weight)
-        type.constantize.find(ids)
-          .each_with_index { |obj, index| obj.category_weight = weights[index]  }
-      rescue NameError => e
-        # Skip types that no longer exist (like FindingAid)
-        Rails.logger.warn "Skipping categorizable_type '#{type}' - constant not found: #{e.message}"
-        []
+      # A record can belong to several categories with a different weight in
+      # each, so every category gets its own copy to carry its weight.
+      record.clone.tap { |item| item.category_weight = categorization.weight }
+    }.sort_by { |categorized| [categorized.category_weight, categorized.label] }
+  end
+
+  # Loads the items of all the given categories with one query per categorized
+  # type across all of them, instead of one query per type for each category.
+  # The header menu uses this to load every menu category's items at once.
+  def self.preload_items(categories)
+    categories = categories.compact.uniq
+    records = load_categorizables(categories.flat_map(&:categorizations))
+    categories.each { |category| category.preloaded_categorizables = records }
+  end
+
+  # Returns { [type, id] => record } for the given categorizations, with one
+  # query per categorizable type.
+  def self.load_categorizables(categorizations)
+    categorizations.group_by(&:categorizable_type).each_with_object({}) do |(type, group), records|
+      type.constantize.where(id: group.map(&:categorizable_id)).each do |record|
+        records[[type, record.id]] = record
       end
-    end.compact.reduce([], :concat)
-      .sort_by { |categorized| [categorized&.category_weight, categorized&.label] }
+    rescue NameError => e
+      # Skip types that no longer exist (like FindingAid)
+      Rails.logger.warn "Skipping categorizable_type '#{type}' - constant not found: #{e.message}"
+    end
+  end
+
+  attr_writer :preloaded_categorizables
+
+  def reload(*)
+    self.preloaded_categorizables = nil
+    super
   end
 
   def link
@@ -72,4 +95,7 @@ class Category < ApplicationRecord
   def label
     name
   end
+
+  private
+    attr_reader :preloaded_categorizables
 end

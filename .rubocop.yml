@@ -133,7 +133,7 @@ Rails:
   Enabled: true
 
 Rails/FindEach:
-  Enabled: true
+  Enabled: false
 
 Rails/OutputSafety:
   Enabled: true

@@ -72,7 +72,7 @@ class Category < ApplicationRecord
   # query per categorizable type.
   def self.load_categorizables(categorizations)
     categorizations.group_by(&:categorizable_type).each_with_object({}) do |(type, group), records|
-      type.constantize.where(id: group.map(&:categorizable_id)).each do |record|
+      type.constantize.where(id: group.map(&:categorizable_id)).find_each do |record|
         records[[type, record.id]] = record
       end
     rescue NameError => e

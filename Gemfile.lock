@@ -656,7 +656,7 @@ GEM
       actionpack (>= 7.0)
       railties (>= 7.0)
     retriable (5.0.2)
-    rexml (3.4.7)
+    rexml (3.4.8)
     rspec (3.13.2)
       rspec-core (~> 3.13.0)
       rspec-expectations (~> 3.13.0)
@@ -920,7 +920,7 @@ DEPENDENCIES
   rails-erd
   rb-readline
   resolv-replace
-  rexml (~> 3.4.7)
+  rexml (~> 3.4.8)
   rspec-activemodel-mocks
   rspec-rails
   rswag-api

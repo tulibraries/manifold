@@ -157,6 +157,14 @@ RSpec.describe ApplicationHelper, type: :helper do
       end
     end
 
+    context "category has a custom_url but no items" do
+      let(:category) { FactoryBot.create(:category, :custom_url) }
+
+      it "returns empty string so the view renders a link" do
+        expect(helper.get_items(category)).to eq("")
+      end
+    end
+
     context "category.items is greater than 0" do
       let(:category) { FactoryBot.create(:category, :only_name) }
       let(:items) { FactoryBot.create(:building) }
@@ -164,6 +172,11 @@ RSpec.describe ApplicationHelper, type: :helper do
       it "adds a list item" do
         allow(category).to receive(:items).and_return([items])
         expect(helper.get_items(category)).to include(items.label)
+      end
+
+      it "evaluates category.items only once" do
+        expect(category).to receive(:items).once.and_return([items])
+        helper.get_items(category)
       end
     end
   end

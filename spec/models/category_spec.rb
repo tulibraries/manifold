@@ -248,6 +248,85 @@ RSpec.describe Category, type: :model do
         expect(category.items).not_to include(old_building)
       end
     end
+
+    context "when a categorization points at a record that no longer exists" do
+      it "skips it" do
+        building.categories << category
+        building2.categories << category
+        building2.delete # skips callbacks, so its categorization is left behind
+
+        expect(category.reload.items).to eql [building]
+      end
+    end
+  end
+
+  describe ".preload_items" do
+    let(:building) { FactoryBot.create(:building) }
+    let(:building2) { FactoryBot.create(:building) }
+    let(:event) { FactoryBot.create(:event) }
+    let(:other_category) { FactoryBot.create(:category) }
+
+    def categorize(record, into:, weight:)
+      Categorization.create!(category: into, categorizable: record, weight: weight)
+    end
+
+    def sql_during
+      queries = []
+      subscriber = ->(*, payload) { queries << payload[:sql] unless payload[:name] == "SCHEMA" || payload[:cached] }
+      ActiveSupport::Notifications.subscribed(subscriber, "sql.active_record") { yield }
+      queries
+    end
+
+    before do
+      categorize(building, into: category, weight: 2)
+      categorize(event, into: category, weight: 1)
+      categorize(building, into: other_category, weight: 1)
+      categorize(building2, into: other_category, weight: 2)
+    end
+
+    it "loads the items with one query per type across all the categories" do
+      categories = Category.where(id: [category.id, other_category.id]).includes(:categorizations).to_a
+
+      queries = sql_during { Category.preload_items(categories) }
+
+      expect(queries.size).to eq 2
+    end
+
+    it "returns the same items as an unpreloaded category, without querying" do
+      categories = Category.where(id: [category.id, other_category.id]).includes(:categorizations).to_a
+      Category.preload_items(categories)
+      preloaded = categories.index_by(&:id)
+
+      queries = sql_during do
+        expect(preloaded[category.id].items).to eql [event, building]
+        expect(preloaded[other_category.id].items).to eql [building, building2]
+      end
+
+      expect(queries).to be_empty
+    end
+
+    it "keeps each category's own weight for a record in both categories" do
+      categories = Category.where(id: [category.id, other_category.id]).includes(:categorizations).to_a
+      Category.preload_items(categories)
+      preloaded = categories.index_by(&:id)
+
+      expect(preloaded[category.id].items.find { |item| item == building }.category_weight).to eq 2
+      expect(preloaded[other_category.id].items.find { |item| item == building }.category_weight).to eq 1
+    end
+
+    it "still applies limit_to and exclude" do
+      Category.preload_items([category])
+
+      expect(category.items(limit_to: [:event])).to eql [event]
+      expect(category.items(exclude: [:event])).to eql [building]
+    end
+
+    it "is cleared by reload" do
+      Category.preload_items([category])
+      categorize(building2, into: category, weight: 3)
+
+      expect(category.reload.items).to eql [event, building, building2]
+    end
   end
 
   context "#categories" do

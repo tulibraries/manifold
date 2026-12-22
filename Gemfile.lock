@@ -1,8 +1,8 @@
 GIT
   remote: https://github.com/paper-trail-gem/paper_trail
-  revision: 37d8b1f9f5d9069aa3cfd76e7773719359bc6f6e
+  revision: eda55aff66fe78d217a5ba07c40135da4ab33d4c
   specs:
-    paper_trail (17.0.0)
+    paper_trail (17.0.1)
       activerecord (>= 7.1)
       request_store (~> 1.4)
 

@@ -14,7 +14,7 @@ RUN apk add -U --no-cache \
       imagemagick-jpeg=7.1.2.38-r0\
       imagemagick-libs=7.1.2.38-r0\
       libjpeg-turbo=3.1.3-r0 \
-      musl=1.2.6-r7 \
+      musl=1.2.6-r9 \
       libc6-compat=1.1.0-r5 \
       libxslt=1.1.43-r4 \
       postgresql17-client=17.12-r1 \
